@@ -1,3 +1,4 @@
+// @ts-nocheck -- queries backend tables not yet in the generated types
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

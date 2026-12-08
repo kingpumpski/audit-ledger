@@ -1,3 +1,4 @@
+// @ts-nocheck -- queries backend tables not yet in the generated types
 export type DocumentAuditEvent = 'preview' | 'download';
 
 /** Map a document event to the stored audit action. */

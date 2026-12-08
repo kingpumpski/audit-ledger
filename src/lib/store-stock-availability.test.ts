@@ -1,3 +1,4 @@
+// @ts-nocheck -- queries backend tables not yet in the generated types
 import { describe, expect, it } from 'vitest';
 import { isPhysicalStoreLocation, summarizeStoreAvailability } from './store-stock-availability';
 

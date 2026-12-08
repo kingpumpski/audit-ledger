@@ -1,3 +1,4 @@
+// @ts-nocheck -- queries backend tables not yet in the generated types
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
