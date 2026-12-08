@@ -523,6 +523,7 @@ export type Database = {
           issued_at: string | null
           issued_by: string | null
           notes: string | null
+          prices_include_tax: boolean
           status: Database["public"]["Enums"]["invoice_status"]
           subtotal: number | null
           tax_amount: number | null
@@ -549,6 +550,7 @@ export type Database = {
           issued_at?: string | null
           issued_by?: string | null
           notes?: string | null
+          prices_include_tax?: boolean
           status?: Database["public"]["Enums"]["invoice_status"]
           subtotal?: number | null
           tax_amount?: number | null
@@ -574,6 +576,7 @@ export type Database = {
           issued_at?: string | null
           issued_by?: string | null
           notes?: string | null
+          prices_include_tax?: boolean
           status?: Database["public"]["Enums"]["invoice_status"]
           subtotal?: number | null
           tax_amount?: number | null
@@ -594,6 +597,86 @@ export type Database = {
             columns: ["discount_id"]
             isOneToOne: false
             referencedRelation: "discounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_entries: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string
+          entry_date: string
+          entry_number: string
+          id: string
+          source_id: string | null
+          source_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description: string
+          entry_date?: string
+          entry_number: string
+          id?: string
+          source_id?: string | null
+          source_type: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string
+          entry_date?: string
+          entry_number?: string
+          id?: string
+          source_id?: string | null
+          source_type?: string
+        }
+        Relationships: []
+      }
+      journal_lines: {
+        Row: {
+          account_id: string
+          created_at: string
+          credit: number
+          debit: number
+          entry_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          created_at?: string
+          credit?: number
+          debit?: number
+          entry_id: string
+          id?: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          credit?: number
+          debit?: number
+          entry_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "chart_of_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_lines_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
             referencedColumns: ["id"]
           },
         ]
@@ -832,6 +915,70 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_clearing_settlements: {
+        Row: {
+          bank_reference: string
+          clearing_account_id: string
+          created_at: string
+          created_by: string | null
+          fee_amount: number
+          gross_amount: number
+          id: string
+          idempotency_key: string
+          journal_entry_id: string | null
+          net_amount: number
+          notes: string | null
+          provider_reference: string
+          settled_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          bank_reference: string
+          clearing_account_id: string
+          created_at?: string
+          created_by?: string | null
+          fee_amount?: number
+          gross_amount: number
+          id?: string
+          idempotency_key: string
+          journal_entry_id?: string | null
+          net_amount: number
+          notes?: string | null
+          provider_reference: string
+          settled_on: string
+        }
+        Update: {
+          bank_reference?: string
+          clearing_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          fee_amount?: number
+          gross_amount?: number
+          id?: string
+          idempotency_key?: string
+          journal_entry_id?: string | null
+          net_amount?: number
+          notes?: string | null
+          provider_reference?: string
+          settled_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_clearing_settlements_clearing_account_id_fkey"
+            columns: ["clearing_account_id"]
+            isOneToOne: false
+            referencedRelation: "chart_of_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_clearing_settlements_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
@@ -839,6 +986,7 @@ export type Database = {
           customer_id: string
           deleted_at: string | null
           id: string
+          idempotency_key: string | null
           invoice_id: string
           notes: string | null
           payment_date: string
@@ -854,6 +1002,7 @@ export type Database = {
           customer_id: string
           deleted_at?: string | null
           id?: string
+          idempotency_key?: string | null
           invoice_id: string
           notes?: string | null
           payment_date?: string
@@ -868,6 +1017,7 @@ export type Database = {
           customer_id?: string
           deleted_at?: string | null
           id?: string
+          idempotency_key?: string | null
           invoice_id?: string
           notes?: string | null
           payment_date?: string
@@ -1106,6 +1256,7 @@ export type Database = {
           customer_id: string
           deleted_at: string | null
           id: string
+          idempotency_key: string | null
           invoice_id: string | null
           is_locked: boolean | null
           issue_date: string
@@ -1127,6 +1278,7 @@ export type Database = {
           customer_id: string
           deleted_at?: string | null
           id?: string
+          idempotency_key?: string | null
           invoice_id?: string | null
           is_locked?: boolean | null
           issue_date?: string
@@ -1147,6 +1299,7 @@ export type Database = {
           customer_id?: string
           deleted_at?: string | null
           id?: string
+          idempotency_key?: string | null
           invoice_id?: string | null
           is_locked?: boolean | null
           issue_date?: string
@@ -1244,6 +1397,7 @@ export type Database = {
           id: string
           is_active: boolean | null
           is_compound: boolean | null
+          liability_account_id: string | null
           name: string
           rate: number
           type: Database["public"]["Enums"]["tax_type"]
@@ -1260,6 +1414,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_compound?: boolean | null
+          liability_account_id?: string | null
           name: string
           rate: number
           type: Database["public"]["Enums"]["tax_type"]
@@ -1275,12 +1430,21 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_compound?: boolean | null
+          liability_account_id?: string | null
           name?: string
           rate?: number
           type?: Database["public"]["Enums"]["tax_type"]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "taxes_liability_account_id_fkey"
+            columns: ["liability_account_id"]
+            isOneToOne: false
+            referencedRelation: "chart_of_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_mfa: {
         Row: {
@@ -1346,6 +1510,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _acct: { Args: { _code: string }; Returns: string }
+      _method_account: {
+        Args: { _m: Database["public"]["Enums"]["payment_method"] }
+        Returns: string
+      }
+      _next_number: { Args: { _seq: string }; Returns: string }
+      _post_journal: {
+        Args: {
+          _date: string
+          _desc: string
+          _lines: Json
+          _src: string
+          _src_id: string
+        }
+        Returns: string
+      }
+      _require_roles: { Args: { _roles: string[] }; Returns: undefined }
       assign_user_role: {
         Args: {
           granted_by_user: string
@@ -1366,7 +1547,77 @@ export type Database = {
         Args: { _email: string; _ip: string; _minutes?: number }
         Returns: number
       }
+      create_invoice_draft: {
+        Args: {
+          p_customer_id: string
+          p_discount_amount: number
+          p_due_date: string
+          p_issue_date: string
+          p_items: Json
+          p_notes: string
+          p_prices_include_tax: boolean
+          p_subtotal: number
+          p_tax_amount: number
+          p_terms: string
+          p_total_amount: number
+        }
+        Returns: string
+      }
+      create_receipt_with_payment: {
+        Args: {
+          p_amount: number
+          p_checksum: string
+          p_customer_id: string
+          p_idempotency_key: string
+          p_invoice_id: string
+          p_issuer_name: string
+          p_notes: string
+          p_payment_id: string
+          p_payment_method: Database["public"]["Enums"]["payment_method"]
+          p_reference_number: string
+          p_signature_data: string
+          p_signature_hash: string
+        }
+        Returns: string
+      }
+      current_business_id: { Args: Record<PropertyKey, never>; Returns: string }
+      get_customer_account_balances: {
+        Args: { p_as_of_date: string; p_customer_id?: string }
+        Returns: {
+          as_of_date: string
+          credit_notes_applied: number
+          customer_code: string
+          customer_credits_applied: number
+          customer_id: string
+          customer_name: string
+          invoiced_amount: number
+          outstanding_balance: number
+          payments_received: number
+        }[]
+      }
       get_next_sequence: { Args: { seq_name: string }; Returns: string }
+      get_payment_clearing_balances: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          account_code: string
+          account_name: string
+          clearing_balance: number
+        }[]
+      }
+      get_payment_clearing_settlements: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          account_code: string
+          account_name: string
+          bank_reference: string
+          fee_amount: number
+          gross_amount: number
+          net_amount: number
+          provider_reference: string
+          settled_on: string
+          settlement_id: string
+        }[]
+      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -1404,6 +1655,19 @@ export type Database = {
         Args: { _email: string; _ip: string }
         Returns: boolean
       }
+      issue_invoice: { Args: { p_invoice_id: string }; Returns: undefined }
+      record_invoice_payment: {
+        Args: {
+          p_amount: number
+          p_customer_id: string
+          p_idempotency_key: string
+          p_invoice_id: string
+          p_notes: string
+          p_payment_method: Database["public"]["Enums"]["payment_method"]
+          p_reference_number: string
+        }
+        Returns: string
+      }
       register_reset_failure: {
         Args: {
           _email: string
@@ -1413,9 +1677,26 @@ export type Database = {
         }
         Returns: Json
       }
+      settle_payment_clearing_account: {
+        Args: {
+          p_bank_reference: string
+          p_clearing_account_code: string
+          p_fee_amount: number
+          p_gross_amount: number
+          p_idempotency_key: string
+          p_notes?: string
+          p_provider_reference: string
+          p_settled_on: string
+        }
+        Returns: string
+      }
       verify_cron_token: {
         Args: { _name: string; _token: string }
         Returns: boolean
+      }
+      void_receipt_and_reconcile: {
+        Args: { receipt_id: string }
+        Returns: undefined
       }
     }
     Enums: {

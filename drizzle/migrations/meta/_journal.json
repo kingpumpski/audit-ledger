@@ -15,6 +15,13 @@
       "when": 1796736153665,
       "tag": "0001_harden_customer_email_and_inactive_users",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796736592796,
+      "tag": "0002_accounting_ledger_and_payment_clearing",
+      "breakpoints": true
     }
   ]
 }
