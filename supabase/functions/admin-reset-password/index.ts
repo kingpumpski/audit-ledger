@@ -63,14 +63,26 @@ serve(async (req: Request) => {
       throw new Error("User ID and new password are required");
     }
 
-    if (newPassword.length < 6) {
-      throw new Error("Password must be at least 6 characters");
+    if (typeof newPassword !== "string" || newPassword.length < 10) {
+      throw new Error("Password must be at least 10 characters");
     }
 
     // Create admin client to reset password
     const adminClient = createClient(supabaseUrl, supabaseServiceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+
+    if (typeof userId !== "string" || !/^[0-9a-f-]{36}$/i.test(userId)) {
+      throw new Error("Invalid user ID");
+    }
+
+    // Admins may not take over other administrator accounts this way
+    const { data: targetRoles } = await adminClient.from("user_roles").select("role").eq("user_id", userId);
+    if (userId !== user.id && (targetRoles ?? []).some((r: { role: string }) => r.role === "admin")) {
+      return new Response(JSON.stringify({ error: "Administrator passwords can only be reset by the account owner" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Update the user's password
     const { error: updateError } = await adminClient.auth.admin.updateUserById(
@@ -82,6 +94,10 @@ serve(async (req: Request) => {
       throw new Error(`Failed to reset password: ${updateError.message}`);
     }
 
+    await adminClient.from("audit_logs").insert({
+      user_id: user.id, user_email: user.email, action: "update", entity_type: "user_password",
+      entity_id: userId, metadata: { event: "admin_password_reset" },
+    });
     console.log(`Password reset for user ${userId} by admin ${user.id}`);
 
     return new Response(

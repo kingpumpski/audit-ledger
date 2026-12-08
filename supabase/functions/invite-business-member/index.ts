@@ -124,6 +124,17 @@ serve(async (req) => {
     if (pendingError) throw pendingError;
     if (pending) return respond({ error: "An invitation is already pending for this email" }, 409);
 
+    // Cap outbound invitation mail per inviter so the endpoint cannot be used to send bulk email.
+    const { count: recentInvites, error: capError } = await adminClient
+      .from("business_invitations")
+      .select("id", { count: "exact", head: true })
+      .eq("invited_by", authData.user.id)
+      .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+    if (capError) throw capError;
+    if ((recentInvites ?? 0) >= 20) {
+      return respond({ error: "Daily invitation limit reached. Try again tomorrow." }, 429);
+    }
+
     const { data: invitation, error: invitationError } = await adminClient
       .from("business_invitations")
       .insert({

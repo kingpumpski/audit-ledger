@@ -60,3 +60,11 @@ export async function requireRoles(
   if (!roles.some((r) => allowed.includes(r))) return { ok: false, status: 403, error: "Forbidden" };
   return { ok: true, userId: data.user.id, roles, isService: false };
 }
+
+/** Client that acts as the calling user so row-level security limits which records can be read. */
+export function callerClient(req: Request): SupabaseClient {
+  return createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}

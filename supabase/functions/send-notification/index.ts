@@ -42,6 +42,29 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Invalid phone number" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
+    const bad = (msg: string, status = 400) =>
+      new Response(JSON.stringify({ error: msg }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+    // Recipients must be records the business already holds; callers cannot pick arbitrary destinations.
+    if (channels.includes("email")) {
+      const email = String(recipientEmail ?? "").trim().toLowerCase();
+      if (!email || email.length > 320) return bad("Invalid recipient email");
+      const [{ data: cust }, { data: prof }] = await Promise.all([
+        supabase.from("customers").select("id").ilike("email", email.replace(/[%_\\]/g, "\\$&")).is("deleted_at", null).limit(1),
+        supabase.from("profiles").select("id").ilike("email", email.replace(/[%_\\]/g, "\\$&")).limit(1),
+      ]);
+      if (!cust?.length && !prof?.length) return bad("Recipient email is not a known customer or user", 403);
+    }
+    if (channels.includes("sms") && recipientPhone) {
+      const { data: cust } = await supabase.from("customers").select("id").eq("phone", recipientPhone).is("deleted_at", null).limit(1);
+      if (!cust?.length) return bad("Recipient phone is not a known customer", 403);
+    }
+    if (channels.includes("in_app") && userId) {
+      if (typeof userId !== "string" || !/^[0-9a-f-]{36}$/i.test(userId)) return bad("Invalid user");
+      const { data: staff } = await supabase.from("user_roles").select("role").eq("user_id", userId).in("role", ["admin", "accountant"]);
+      if (!staff?.length && userId !== auth.userId) return bad("Notifications can only be sent to yourself or finance managers", 403);
+    }
+
     const results: Record<string, unknown> = {};
 
     // Generate notification content based on type

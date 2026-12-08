@@ -1,5 +1,7 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { safeAppOrigin } from '../_shared/origin.ts'
+import { escapeHtml } from '../_shared/security.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -35,7 +37,7 @@ Deno.serve(async (req) => {
     identifier = String(body?.identifier || body?.email || body?.username || '').trim().toLowerCase()
   } catch { return json({ error: 'invalid_body' }, 400) }
 
-  if (!identifier || identifier.length > 320) {
+  if (!identifier || identifier.length > 320 || !/^[^\s@,()]+@[^\s@,()]+\.[^\s@,()]+$/.test(identifier)) {
     return json({ error: 'invalid_identifier' }, 400)
   }
 
@@ -64,7 +66,7 @@ Deno.serve(async (req) => {
   const { data: profile } = await admin
     .from('profiles')
     .select('id, email, full_name, is_active')
-    .or(`email.eq.${identifier}`)
+    .eq('email', identifier)
     .maybeSingle()
 
   await logAttempt(admin, { email: identifier, ip_address: ip, user_agent: ua, result: 'requested' })
@@ -93,7 +95,7 @@ Deno.serve(async (req) => {
     user_agent: ua,
   })
 
-  const origin = req.headers.get('origin') || req.headers.get('referer')?.replace(/\/$/, '') || ''
+  const origin = safeAppOrigin(req)
   const link = `${origin}/reset-password?token=${token}`
 
   // Send email via Resend
@@ -102,11 +104,11 @@ Deno.serve(async (req) => {
       const html = `
         <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#111">
           <h2>Password reset request</h2>
-          <p>Hi ${profile.full_name || 'there'},</p>
+          <p>Hi ${escapeHtml(profile.full_name || 'there')},</p>
           <p>We received a request to reset your password. Click the button below to choose a new one. This link expires in ${tokenTtl} minutes.</p>
-          <p><a href="${link}" style="display:inline-block;background:#0f766e;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none">Reset password</a></p>
+          <p><a href="${escapeHtml(link)}" style="display:inline-block;background:#0f766e;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none">Reset password</a></p>
           <p style="font-size:12px;color:#666">If you didn't request this, please ignore this email — your password will not change.</p>
-          <p style="font-size:12px;color:#666">IP: ${ip || 'unknown'} • Browser: ${(ua || 'unknown').slice(0,120)}</p>
+          <p style="font-size:12px;color:#666">IP: ${escapeHtml((ip || 'unknown').slice(0,64))} • Browser: ${escapeHtml((ua || 'unknown').slice(0,120))}</p>
         </div>`
       const r = await fetch('https://api.resend.com/emails', {
         method: 'POST',

@@ -53,17 +53,25 @@ const roleColors: Record<AppRole, string> = {
 
 const ALL_ROLES: AppRole[] = ['admin', 'accountant', 'cashier', 'auditor'];
 
+// Each new account gets a random temporary password; nothing guessable ships in the app.
+function generateTempPassword(length = 14): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
+  const bytes = new Uint32Array(length);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => chars[b % chars.length]).join('');
+}
+
 export function BulkUserCreation() {
   const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [users, setUsers] = useState<NewUser[]>([
-    { email: '', fullName: '', roles: ['cashier'], password: 'bredas@2026' }
+    { email: '', fullName: '', roles: ['cashier'], password: generateTempPassword() }
   ]);
-  const [defaultPassword, setDefaultPassword] = useState('bredas@2026');
+  const [defaultPassword, setDefaultPassword] = useState(() => generateTempPassword());
 
   const addUser = () => {
-    setUsers([...users, { email: '', fullName: '', roles: ['cashier'], password: defaultPassword }]);
+    setUsers([...users, { email: '', fullName: '', roles: ['cashier'], password: generateTempPassword() }]);
   };
 
   const removeUser = (index: number) => {
@@ -145,7 +153,7 @@ export function BulkUserCreation() {
           description: 'Users can now log in with their credentials',
         });
         setIsOpen(false);
-        setUsers([{ email: '', fullName: '', roles: ['cashier'], password: defaultPassword }]);
+        setUsers([{ email: '', fullName: '', roles: ['cashier'], password: generateTempPassword() }]);
       }
     } catch (error: unknown) {
       console.error('Failed to create users:', error);

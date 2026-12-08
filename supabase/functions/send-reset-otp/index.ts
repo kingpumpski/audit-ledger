@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { escapeHtml } from '../_shared/security.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -86,9 +87,9 @@ Deno.serve(async (req) => {
           subject: 'Your password reset verification code',
           html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#111">
             <h2>Verification code</h2>
-            <p>Hi ${profile.full_name || 'there'}, use this code to continue resetting your password:</p>
-            <p style="font-size:32px;letter-spacing:8px;font-weight:bold">${otp}</p>
-            <p style="font-size:12px;color:#666">Expires in ${ttl} minutes. Requested from ${ip || 'unknown IP'}.
+            <p>Hi ${escapeHtml(profile.full_name || 'there')}, use this code to continue resetting your password:</p>
+            <p style="font-size:32px;letter-spacing:8px;font-weight:bold">${escapeHtml(otp)}</p>
+            <p style="font-size:12px;color:#666">Expires in ${ttl} minutes. Requested from ${escapeHtml((ip || 'unknown IP').slice(0,64))}.
             If this wasn't you, contact your administrator immediately.</p>
           </div>`,
         }),

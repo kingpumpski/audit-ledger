@@ -20,7 +20,7 @@ serve(async (req) => {
         .rpc("verify_cron_token", { _name: "overdue", _token: cronToken });
       cronOk = valid === true;
     }
-    const auth = cronOk ? { ok: true as const } : await requireRoles(req, ["admin", "accountant"], { allowService: true });
+    const auth = cronOk ? { ok: true as const } : await requireRoles(req, ["admin"], { allowService: true });
     if (!auth.ok) {
       return new Response(JSON.stringify({ error: auth.error }), { status: auth.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
